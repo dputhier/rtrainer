@@ -282,7 +282,7 @@ gradethis::grade_result(
 
 ### The transposition function
 
-To transpose a matrix ($mat^{T}$), rows and columns are swapped. In machine learning, features (*e.g.*, genes) often appear in columns, while samples are rows. Use the `t()` function to perform the transposition.
+To transpose a matrix, rows and columns are swapped. In machine learning, features (*e.g.*, genes) often appear in columns, while samples are rows. Use the `t()` function to perform the transposition.
 
 ```{r exo3aasetup, echo=FALSE}
 set.seed(123)
