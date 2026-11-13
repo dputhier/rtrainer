@@ -623,19 +623,20 @@ We will often work with **numeric matrices** on which we can perform **mathemati
 
 
 ```{r matrix7, exercise=TRUE, eval=TRUE, exercise.setup="exo2"}
+mat <- matrix(1:10, ncol=2)
 mat
 mat + 10
 ```
 
-```{r matrix9, exercise=TRUE, eval=TRUE, exercise.setup="exo2"}
+```{r matrix9, exercise=TRUE, eval=TRUE, exercise.setup="matrix7"}
 mat / 2
 ```
 
-```{r matrix10, exercise=TRUE, eval=TRUE, exercise.setup="exo2"}
+```{r matrix10, exercise=TRUE, eval=TRUE, exercise.setup="matrix7"}
 abs(mat)^0.5
 ```
 
-```{r matrix12, exercise=TRUE, eval=TRUE, exercise.setup="exo2"}
+```{r matrix12, exercise=TRUE, eval=TRUE, exercise.setup="matrix7"}
 mat + mat ^ 2
 ```
 
