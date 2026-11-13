@@ -507,7 +507,7 @@ gradethis::grade_result_strict(
 
 ### Implicit Conversion by the Indexing Function
 
-The indexing function can cause a type conversion that is not always desired (but is often very practical). For example, below, **if we select a column from the matrix**, we end up with **a vector**, which seems quite natural (the same is observed if we select a row).
+The indexing function can cause a type conversion that is not always desired (but is often very practical). For example, below, **if we select a single column from the matrix**, we end up with **a vector**, which seems quite natural (the same is observed if we select a row).
 
 
 ```{r drop, exercise=TRUE}
