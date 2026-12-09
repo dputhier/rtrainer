@@ -1,5 +1,5 @@
 MAKEFILE=Makefile
-VERSION=0.0.0.9000
+VERSION=0.2.8
 
 .PHONY: help
 
@@ -65,5 +65,8 @@ install:
 	@echo ">>> Installing..."
 	@rm -f src/*.o src/*.so
 	@echo "if(!require('devtools')){install.packages('devtools')}; devtools::install(reload = FALSE)" | R --slave
+
+build_docker:
+	cd inst/docker; docker build -t puthier/rtrainer:$(VERSION) .
 
 all: doc install check test

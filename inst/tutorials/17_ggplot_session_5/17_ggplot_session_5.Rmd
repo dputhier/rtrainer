@@ -142,6 +142,7 @@ library(ggthemes)
 library(fs)
 knitr::opts_chunk$set(echo=TRUE, eval=TRUE, cache=FALSE, message=FALSE, warning=FALSE, comment="")
 gradethis::gradethis_setup()
+tutorial_options(exercise.timelimit = 10000)
 ```
 
 

@@ -269,11 +269,10 @@ df <- data.frame(A=rnorm(10000, mean=0, sd=1),
                  C=rnorm(10000, mean=10, sd=1)
                  )
 
-# L'instruction suivante renvoie une erreur
+# The following instruction produces an error:
 # hist(df)
 # Error in hist.default(df) : 'x' must be numeric
-
-# Il faut donc convertir
+# Therefore, we need to convert the data into a numeric vector first.
 ```
 
 ```{r dataframe03-solution}
@@ -397,7 +396,7 @@ head(ChickWeight)
 
 <div class="exo">
 
-Add to the `ChickWeight` table a column named:
+Add to the `ChickWeight` data.frame a column named:
 
 - 'genotype' containing NA values.
 - 'source' containing "anonymous".

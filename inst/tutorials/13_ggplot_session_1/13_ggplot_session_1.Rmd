@@ -178,6 +178,7 @@ knitr::opts_chunk$set(echo=TRUE, eval=TRUE, cache=FALSE, message=FALSE, warning=
 gradethis::gradethis_setup()
 if(!dir.exists(file.path(fs::path_home(), ".rtrainer")))
   dir.create(file.path(fs::path_home(), ".rtrainer"), showWarnings = FALSE, recursive = TRUE)
+tutorial_options(exercise.timelimit = 10000)
 ```
 
 
