@@ -1,0 +1,461 @@
+---
+# highlight: `default`, `tango`, `pygments`, `kate`, `monochrome`, `espresso`, `zenburn`, 
+title: "One sample Student t-test"
+author: "D. Puthier"
+output:
+  learnr::tutorial:
+    includes:
+      before_body: !expr system.file(file.path("tutorials", "style.html"),package="rtrainer")
+    theme: default
+    highlight: default
+    fig_caption: yes
+    self_contained: true
+    toc: yes
+    toc_float: 
+      toc_collapsed: false
+    toc_depth: 4
+    number_sections: false
+    progressive: true
+  html_document:
+    theme: cosmo
+    fig_caption: yes
+    self_contained: yes
+    toc: yes
+    toc_float: 
+      toc_collapsed: false
+    toc_depth: 3
+    number_section: true
+  beamer_presentation:
+    colortheme: dolphin
+    fig_caption: yes
+    fig_height: 4
+    fig_width: 6
+    fonttheme: structurebold
+    highlight: tango
+    incremental: no
+    keep_tex: no
+    slide_level: 2
+    theme: Montpellier
+    toc: yes
+  ioslides_presentation:
+    colortheme: dolphin
+    fig_caption: yes
+    fig_height: 4
+    fig_width: 6
+    fonttheme: structurebold
+    highlight: tango
+    incremental: no
+    keep_md: no
+    slide_level: 2
+    smaller: yes
+    theme: cerulean
+    toc: yes
+    widescreen: yes
+  pdf_document:
+    fig_caption: yes
+    highlight: zenburn
+    toc: yes
+    toc_depth: 3
+  slidy_presentation:
+    fig_caption: yes
+    fig_height: 4
+    fig_width: 6
+    highlight: tango
+    incremental: no
+    keep_md: no
+    self_contained: yes
+    slide_level: 2
+    smaller: yes
+    theme: cerulean
+    toc: yes
+    widescreen: yes
+font-import: http://fonts.googleapis.com/css?family=Risque
+font-family: Garamond
+transition: linear
+runtime: shiny_prerendered
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{=html}
+<!--  
+Here the parameters about the documents.
+https://www.rstudio.com/wp-content/uploads/2015/03/rmarkdown-reference.pdf 
+-->
+```
+
+```{css, echo=FALSE}
+
+```
+
+```{=html}
+<script language="JavaScript" type="text/javascript">
+          
+          function sizeTbl2(h,i) {
+          var tbl = document.getElementById("section-" + i);
+          tbl.style.display = h;
+          }
+
+</script>
+```
+
+```{=html}
+<style>
+.exo {
+  border-radius: 5px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  background-color: #fcede3;
+  color: rgb(51, 51,153);
+}
+.tips {
+       padding-top: 5px;
+       padding-bottom: 5px;
+       padding-left: 5px;
+       padding-right: 5px;
+       border: 1px dashed #2f6fab;
+       background-color: #EEFFEE;
+}
+.solution {
+            margin-top: 5px;
+            margin-bottom: 5px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            padding-left: 5px;
+            padding-right: 5px;
+            border: 1px dashed #FFFFFF;
+            background-color: #EEEEFF;
+            color: #0000BB;
+            font-size: 11px;
+}
+</style>
+```
+
+```{r echo=FALSE}
+# chunk below enables printing whole tutorial from browser e.g. to pdf
+# DO NOT put any #comments in the chunk below, that stops it from working !! 
+# from https://github.com/rstudio/learnr/issues/465
+# saving csss in a separate file print.css didn't work locally or on shinyapps because browser couldn't find file 
+```
+
+```{css echo=FALSE}
+@media print {
+  .topicsContainer,
+  .topicActions,
+  .exerciseActions .skip {
+    display: none;
+  }
+  .topics .tutorialTitle,
+  .topics .section.level2,
+  .topics .section.level3:not(.hide) {
+    display: block;
+  }
+  .topics {
+    width: 100%;
+  }
+  .tutorial-exercise, .tutorial-question {
+    page-break-inside: avoid;
+  }
+  .section.level3.done h3 {
+    padding-left: 0;
+    background-image: none;
+  }
+  .topics .showSkip .exerciseActions::before {
+    content: "Topic not yet completed...";
+    font-style: italic;
+  }
+}  
+
+.alert-dark-custom {
+  background-color: #343a40;
+  color: white;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.alert-secondary-custom {
+  background-color: #e2e3e5;
+  color: #383d41;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  border: 1px solid #d6d8db;
+}
+
+.alert-info-custom {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  border: 1px solid #bee5eb;
+}
+
+```
+
+```{r setup, include=FALSE}
+library(learnr)
+## Run exercises in the main R session (the forked evaluator used by default
+## on Linux makes exercises slow or time out, e.g. on VDI/network homes)
+options(tutorial.exercise.evaluator = learnr:::inline_evaluator)
+library(gradethis)
+library(ggplot2)
+library(fs)
+knitr::opts_chunk$set(echo=TRUE, 
+                      eval=TRUE, 
+                      cache=FALSE, 
+                      message=FALSE, 
+                      warning=FALSE, 
+                      comment="",
+                      exercise.timelimit=600,
+                      exercise.completion=TRUE,
+                      exercise.diagnostics=TRUE)
+
+gradethis::gradethis_setup(exercise.checker = gradethis_exercise_checker)
+
+if(!dir.exists(file.path(fs::path_home(), ".rtrainer")))
+  dir.create(file.path(fs::path_home(), ".rtrainer"), showWarnings = FALSE, recursive = TRUE)
+```
+
+## Introduction 
+
+<div class="alert alert-success" role="alert">
+The **one-sample Student's t-test** is used to test whether **the mean of a sample** is significantly different from a **known or hypothesized population mean**. The one-sample t-test is a fundamental statistical test that helps us make inferences about a population mean based on a sample of data.
+</div>
+
+## The standard error of the mean (SEM)
+
+The **one-sample Student's t-test** relies on the concept of the **standard error of the mean (SEM)**, which quantifies the variability of the sample mean compare to the population mean.
+
+<div class="alert alert-success" role="alert">
+Let consider **a population** which follows a normal distribution with known **mean $\mu$** and a **standard deviation $\sigma$**. We repeatedly draw samples of size $n$ from this population and compute the **sample mean $\bar{x}$** for each sample.
+
+We can then compute the **mean of these sample means**, which will be very **close to the population mean $\mu$**. We can also compute the **standard deviation of the sample means**. This standard deviation is called the **standard error of the mean (SEM)** . One can demonstrate that the SEM is equal to the population standard deviation $\sigma$ divided by the square root of the sample size $n$:
+
+$$SEM = \frac{\sigma}{\sqrt{n}}$$
+</div>
+This means that **the variability of the sample means decreases as the sample size increases**. Doubling the sample size will reduce the SEM by a factor of $\sqrt{2}$, which is approximately 1.41. This is why **larger sample sizes lead to more precise estimates of the population mean**.
+
+## Example
+
+Let's take an example with a normal distribution whose  mean is μ=5 and standard deviation  is σ=2. 
+
+```{r exo1, exercise=TRUE}
+set.seed(123)
+n <- 20
+mu <- 5
+sigma <- 2
+```
+
+Below we use the `replicate()` function to repeat the process of drawing a sample and computing its mean 10000 times. The result is a vector of 10000 sample means.
+
+```{r exo1_1, exercise=TRUE, exercise.setup="exo1"}
+sample_means <- replicate(10000, mean(rnorm(n, mean = mu, sd = sigma)))
+head(sample_means)
+```
+
+
+The means of the sample means should be very close to the population mean μ (5 in this case).
+
+```{r exo2, exercise=TRUE, exercise.setup="exo1_1"}
+mean(sample_means)
+```
+
+We can compute the standard error of the sample means (SEM). This is the standard deviation of the sample means, so both should be close to each other.
+
+```{r exo3, exercise=TRUE, exercise.setup="exo1_1"}
+sem <- sigma / sqrt(n)
+sem
+sd(sample_means)
+```
+
+## One sample t-test
+
+Consider a sample of size $n$ drawn from a population with an unknown mean $\mu_{0}$ and an unknown standard deviation $\sigma$. We want to test the **null hypothesis** that the population mean $\bar{x}$ is equal to $\mu_{0}$ against the **alternative hypothesis** that it is not equal to $\mu_0$.
+
+<div class="alert alert-success" role="alert">
+The **test statistic** for the **one-sample t-test** is calculated as follows:
+
+$$
+t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}
+$$
+
+Where:
+
+- $\bar{x}$ is the **sample mean**
+- $\mu_0$ is the **hypothesized population mean** under the **null hypothesis**
+- $n$ is the **sample size**
+- $s/\sqrt{n}$ is the **estimated standard error of the mean (SEM)**, where $s$ is used as an estimate of the population standard deviation $\sigma$ since it is unknown
+<br>
+Here, the statistic $t$ corresponds to the **number of standard errors** that the sample mean $\bar{x}$ is away from the hypothesized population mean $\mu_0$. A value of $t$ close to 0 indicates that the sample mean is close to the hypothesized population mean, while a larger absolute value of $t$ indicates a greater deviation from the null hypothesis.
+</div>
+
+The test statistic $t$ follows a **t-distribution** with $n-1$ **degrees of freedom** under the null hypothesis. We can use this test statistic to calculate a **p-value**, which is the probability of observing a test statistic as extreme as, or more extreme than, the one calculated from our sample data, assuming that the null hypothesis is true. If the **p-value** is less than a predetermined **significance level** (commonly set at 0.05), we reject the null hypothesis in favor of the alternative hypothesis.
+
+## Example of one sample t-test usage
+
+<div class="exo">
+Let say we know the mean heigth of a population is 170 cm. We want to test if the mean height of a sample of 30 individuals is significantly different from this population mean. We collect the following data on the heights of the 30 individuals:
+
+
+```{r exampledata, exercise=TRUE}
+sample_heights <- c(170.9, 179.7, 177.4, 
+                    173.3, 175.4, 170.4, 
+                    170.8, 171.9, 178.4, 
+                    179.4, 166.2, 176.5, 
+                    177.2, 168.3, 170.2, 
+                    173.4, 171.9, 170.5, 
+                    158.7, 173.6, 166.2, 
+                    161.2, 183.4, 169.5, 
+                    180.5, 166.9, 177.4, 
+                    166.8, 171.3, 166.6)
+
+mean(sample_heights)
+```
+</div>
+
+<div class="exo">
+Use the `t.test()` function to perform a one-sample t-test to determine if the mean height of the sample is significantly different than the population mean of 170 cm. Set the alternative hypothesis to "two.sided".
+
+
+```{r runttest, exercise=TRUE, exercise.setup="exampledata"}
+# Your code here
+tt <- ___
+```
+
+```{r runttest-solution}
+tt <- t.test(sample_heights, mu = 170, alternative = "two.sided")
+```
+
+```{r runttest-check}
+gradethis::grade_result(
+  pass_if(~ isTRUE(all.equal(setNames(tt$statistic, NULL), 2.03, tol = 0.01))),
+  pass_if(~ isTRUE(all.equal(setNames(tt$p.value, NULL), 0.02, tol = 0.01)))
+)
+```
+
+</div>
+
+<div class="exo">
+
+Below is the output of the t-test you just performed :
+
+```{r, eval=FALSE}
+> tt
+	One Sample t-test
+
+data:  sample_heights
+t = 2.0338, df = 29, p-value = 0.05121
+alternative hypothesis: true mean is not equal to 170
+95 percent confidence interval:
+ 169.988 174.272
+sample estimates:
+mean of x 
+   172.13 
+```
+
+```{r tt-quiz, echo=FALSE, eval=TRUE}
+library(learnr)
+quiz(
+  question(
+    "Should we reject the null hypothesis?",
+    answer("Yes, because the p-value is less than 0.05."),
+    answer("No, because the p-value is greater than 0.05.", correct = TRUE),
+    allow_retry = TRUE,
+    random_answer_order = TRUE
+  ),
+  question("How is the degree of freedom calculated in this test ?",
+    answer("It is equal to the sample size minus one.", correct = TRUE),
+    answer("It is equal to the sample size."),
+    answer("It is equal to the population mean."),
+    allow_retry = TRUE,
+    random_answer_order = TRUE
+  )
+)
+
+```
+</div>
+
+## Looking at the t distribution
+
+the **t distribution** can be computed using dedicated functions in R. 
+
+- The `dt()` function computes the density of the t distribution.
+- The `pt()` function computes the cumulative distribution function;
+- And the `qt()` function computes the quantiles of the t distribution.
+
+<div class="exo">
+Answer the following questions based on the output of the t-test you performed in the previous exercise:
+
+```{r runttestsuite, exercise=TRUE, exercise.setup="exampledata", exercise.lines=19}
+# Recompute the t value and store the result in the variable `tt`. 
+t_statistics <- ___
+
+# Recompute the degrees of freedom and store the result in the variable `df`.
+df <- ___
+
+# Draw the t distribution with the computed degrees of freedom and shade the area corresponding to the p-value.
+x <- seq(-4, 4, length.out = 10000)
+y <- dt(x, df)
+plot(x, y, type = "l", main = "t distribution with df = 29", xlab = "t value", ylab = "Density")
+polygon(c(t_statistics, x[x > t_statistics]), c(0, y[x > t_statistics]), col = "lightblue", border = NA)
+polygon(c(-t_statistics, x[x < -t_statistics]), c(0, y[x < -t_statistics]), col = "lightblue", border = NA)
+# overlay arrow
+arrows(t_statistics, 0.15, t_statistics, 0, col = "red", lwd = 2, angle = 20, length = 0.1)
+text(t_statistics, 0.16, labels = paste("t =", round(t_statistics, 2)), col = "red", pos = 3)
+arrows(-t_statistics, 0.15, -t_statistics, 0, col = "red", lwd = 2, angle = 20, length = 0.1)
+text(-t_statistics, 0.16, labels = paste("t =", round(-t_statistics, 2)), col = "red", pos = 3)
+
+# Use the `pt()` function to recompute the p-value
+# (i.e the probability of observing a t value as extreme as the one computed from the sample data, assuming the null hypothesis is true).
+# This correspond to the area under the t distribution curve to the right of the computed t value.
+p_value <- ___ # two-tailed test ("two.sided"), so we multiply by 2 the one-tailed p-value 
+```
+
+```{r runttestsuite-solution}
+# Recompute the t value and store the result in the variable `tt`. 
+t_statistics <- (mean(sample_heights) - 170) / (sd(sample_heights) / sqrt(length(sample_heights)))
+
+# Recompute the degrees of freedom and store the result in the variable `df`.
+df <- length(sample_heights) - 1
+
+# Draw the t distribution with the computed degrees of freedom and shade the area corresponding to the p-value.
+x <- seq(-4, 4, length.out = 10000)
+y <- dt(x, df)
+plot(x, y, type = "l", main = "t distribution with df = 29", xlab = "t value", ylab = "Density")
+polygon(c(t_statistics, x[x > t_statistics]), c(0, y[x > t_statistics]), col = "lightblue", border = NA)
+polygon(c(-t_statistics, x[x < -t_statistics]), c(0, y[x < -t_statistics]), col = "lightblue", border = NA)
+# overlay arrow
+arrows(t_statistics, 0.15, t_statistics, 0, col = "red", lwd = 2, angle = 20, length = 0.1)
+text(t_statistics, 0.16, labels = paste("t =", round(t_statistics, 2)), col = "red", pos = 3)
+arrows(-t_statistics, 0.15, -t_statistics, 0, col = "red", lwd = 2, angle = 20, length = 0.1)
+text(-t_statistics, 0.16, labels = paste("t =", round(-t_statistics, 2)), col = "red", pos = 3)
+
+# Use the `pt()` function to recompute the p-value
+# (i.e the probability of observing a t value as extreme as the one computed from the sample data, assuming the null hypothesis is true).
+# This correspond to the area under the t distribution curve to the right of the computed t value.
+p_value <- p_value <- pt(t_statistics, df, lower.tail = FALSE) * 2 # two-tailed test, so we multiply by 2 the one-tailed p-value  
+```
+
+```{r runttestsuite-check}
+library(gradethis)
+gradethis::grade_result(
+  pass_if(~ all.equal(t_statistics, 2.03, tol = 0.01)),
+  pass_if(~ all.equal(df, 29)),
+  pass_if(~ all.equal(p_value, 0.02560615, tol = 0.01))
+)
+```
+
+</div>
+
+### Finished
+
+Thank you for following this tutorial.
+
+

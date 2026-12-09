@@ -135,6 +135,9 @@ https://www.rstudio.com/wp-content/uploads/2015/03/rmarkdown-reference.pdf
 
 ```{r setup, include=FALSE}
 library(learnr)
+## Run exercises in the main R session (the forked evaluator used by default
+## on Linux makes exercises slow or time out, e.g. on VDI/network homes)
+options(tutorial.exercise.evaluator = learnr:::inline_evaluator)
 library(gradethis)
 library(ggplot2)
 library(palmerpenguins)
@@ -166,16 +169,12 @@ file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrain
 elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 ```
 
-This is an artificial dataset from an ELISA test using 96-well plates. Eight ELISA plates (12 columns / 8 rows) were used, as can be verified here.
+This is a synthetic dataset derived from an ELISA assay performed using 96-well plates (8 rows × 12 columns). A total of eight plates were used, as illustrated here. These plates are assumed to have been processed by four different experimenters over two separate days.
 
 ```{r table, exercise=TRUE, exercise.setup="read_table_setup" }
-table(elisa$rows, elisa$columns)
-```
-
-These eight plates were produced by 4 experimenters on two different days.
-
-```{r table2, exercise=TRUE, exercise.setup="read_table_setup" }
-table(elisa$user, elisa$day)
+table(elisa$rows)
+table(elisa$columns)
+table(elisa$day, elisa$user)
 ```
 
 ### The facet_wrap() Function

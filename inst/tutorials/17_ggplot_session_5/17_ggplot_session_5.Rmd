@@ -135,6 +135,9 @@ https://www.rstudio.com/wp-content/uploads/2015/03/rmarkdown-reference.pdf
 
 ```{r setup, include=FALSE}
 library(learnr)
+## Run exercises in the main R session (the forked evaluator used by default
+## on Linux makes exercises slow or time out, e.g. on VDI/network homes)
+options(tutorial.exercise.evaluator = learnr:::inline_evaluator)
 library(gradethis)
 library(ggplot2)
 library(palmerpenguins)
