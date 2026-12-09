@@ -181,3 +181,50 @@ write_fasta_fragilaria <- function(dir_path=NULL){
   return(tmp_dir_path)
 }
 
+
+#################################################################
+##    browser_hint()
+#################################################################
+#' Print browser instructions when a tutorial starts
+#'
+#' Called from the setup chunk of each tutorial. Prints, in the R console,
+#' how to open the tutorial manually if the browser does not open (the
+#' address is the one printed by shiny just below: "Listening on http://...").
+#' On Linux, also looks for browser profiles locked by another machine (a
+#' common problem with network home directories, e.g. on VDI) and prints
+#' the command to remove the stale lock.
+#'
+#' @return Invisibly, the paths of the stale lock files found (if any).
+#'
+#' @export
+#'
+#' @examples
+#' browser_hint()
+browser_hint <- function() {
+  message("\n",
+          "## rtrainer: if the tutorial does not open in your browser (or 'Open in browser' does nothing),\n",
+          "## copy the address shown below after 'Listening on' (http://127.0.0.1:...)\n",
+          "## and paste it into the address bar of your web browser (Firefox, Chromium...).")
+
+  stale <- character(0)
+  if (Sys.info()[["sysname"]] == "Linux") {
+    host <- Sys.info()[["nodename"]]
+    dirs <- path.expand(file.path("~/.config",
+                                  c("opera", "chromium", "google-chrome", "BraveSoftware/Brave-Browser")))
+    for (d in dirs) {
+      lock <- file.path(d, "SingletonLock")
+      target <- Sys.readlink(lock)          # e.g. "V-PJ-47-L-020-7360"
+      if (!is.na(target) && nzchar(target)) {
+        lock_host <- sub("-[0-9]+$", "", target)
+        if (lock_host != host) {
+          stale <- c(stale, lock)
+          message("## rtrainer: the browser profile '", d, "' is locked by machine '", lock_host, "'.\n",
+                  "## If the browser is not running there anymore, unlock it from a terminal with:\n",
+                  "##   rm -f ", file.path(d, "Singleton*"))
+        }
+      }
+    }
+  }
+  message("")
+  invisible(stale)
+}

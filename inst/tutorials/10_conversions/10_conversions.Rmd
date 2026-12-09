@@ -141,6 +141,8 @@ library(learnr)
 ## Run exercises in the main R session (the forked evaluator used by default
 ## on Linux makes exercises slow or time out, e.g. on VDI/network homes)
 options(tutorial.exercise.evaluator = learnr:::inline_evaluator)
+## Print in the R console how to open the tutorial if the browser does not open
+rtrainer::browser_hint()
 library(gradethis)
 knitr::opts_chunk$set(echo=TRUE, eval=TRUE, cache=FALSE, message=FALSE, warning=FALSE, comment="")
 gradethis::gradethis_setup()
