@@ -152,25 +152,18 @@ tutorial_options(exercise.timelimit = 10000)
 The `ggplot2` library offers an extremely powerful tool for dividing a plot into panels (facets) based on the levels of specified categorical variables. **Facets allow for data exploration based on a factor** or a given group of factors. For the following example, we will create a matrix containing the results of a **fictitious ELISA test**, where measurements are taken at 2 different times (days) for experiments conducted by four different operators.
 
 ```{r read_table, exercise=TRUE }
-## Adjust timeout settings to prevent interruptions during download  
-options(timeout = 1000)
-url <- "https://zenodo.org/record/8210893/files/elisa_artificial.txt"
-elisa <- read.table(url, sep="\t", header=TRUE, row.names=1)
+## Path to the dataset installed with the rtrainer package
+file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrainer")
+elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 head(elisa)
 
 ```
 
 
 ```{r read_table_setup,  echo=FALSE}
-options(timeout=10000)
-dir_path <- file.path(fs::path_home(), ".rtrainer")
-dir.create(dir_path, showWarnings = FALSE)
-## The URL pointing to the dataset
-url <- "https://zenodo.org/record/8210893/files/elisa_artificial.txt"
-# Download
-file_path <- file.path(dir_path, "elisa_artificial.txt")
-if(!file.exists(file_path)) download.file(url=url, destfile = file_path, quiet = TRUE)
-elisa <- read.table(file.path(dir_path, "elisa_artificial.txt"), sep="\t", header=TRUE, row.names=1)
+## Path to the dataset installed with the rtrainer package
+file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrainer")
+elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 ```
 
 This is an artificial dataset from an ELISA test using 96-well plates. Eight ELISA plates (12 columns / 8 rows) were used, as can be verified here.
@@ -243,10 +236,9 @@ p + geom_histogram() +
 
 
 ```{r boxplotfacet_show, echo=FALSE, fig.height=6, fig.width=6}
-## Adjust timeout settings to prevent interruptions during download  
-options(timeout = 1000)
-url <- "https://zenodo.org/record/8210893/files/elisa_artificial.txt"
-elisa <- read.table(url, sep="\t", header=TRUE, row.names=1)
+## Path to the dataset installed with the rtrainer package
+file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrainer")
+elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 p <- ggplot(data = elisa, 
             mapping = aes(x=user, y=value, fill=user))
 p + geom_boxplot() + coord_flip() +
@@ -313,10 +305,9 @@ In `ggplot2`, to order factors, you need to create ordinal variables. This can b
 - Modify the following code so that the columns are ordered.
 
 ```{r, echo=FALSE, fig.height=8, fig.width=6}
-## Adjust timeout settings to prevent interruptions during download  
-options(timeout = 200)
-url <- "https://zenodo.org/record/8210893/files/elisa_artificial.txt"
-elisa <- read.table(url, sep="\t", header=TRUE, row.names=1)
+## Path to the dataset installed with the rtrainer package
+file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrainer")
+elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 
 elisa$rows <- factor(x = elisa$rows, ordered = T, levels=c('cont', letters[1:7]))
 p <- ggplot(data = elisa, 
@@ -631,10 +622,9 @@ theme()
 Below, we customize various elements of a graph (with varying levels of aesthetic appeal...). You will notice that it is quite intuitive to determine whether to use `element_text()`, `element_line()`, or `element_rect()` depending on the context. Note that the argument names are consistent across these three functions (color, size...), which makes them easy to use.
 
 ```{r prepelisaraster}
-## Adjust timeout settings to prevent interruptions during download  
-options(timeout = 1000)
-url <- "https://zenodo.org/record/8210893/files/elisa_artificial.txt"
-elisa <- read.table(url, sep="\t", header=TRUE, row.names=1)
+## Path to the dataset installed with the rtrainer package
+file_path <- system.file("extdata", "elisa_artificial.txt.gz", package = "rtrainer")
+elisa <- read.table(file_path, sep="\t", header=TRUE, row.names=1)
 
 elisa$rows <- factor(x = elisa$rows, ordered = T, levels=c('cont', letters[1:7]))
 p <- ggplot(data = elisa, 
