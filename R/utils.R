@@ -183,6 +183,34 @@ write_fasta_fragilaria <- function(dir_path=NULL){
 
 
 #################################################################
+##    find_stale_browser_locks() (internal)
+#################################################################
+# Look for Chromium-based browser profiles (Opera, Chromium, Chrome, Brave)
+# locked by another machine. This happens with network home directories
+# (e.g. VDI): the profile is shared between machines and a browser left
+# open (or killed) on machine A prevents the browser from starting on
+# machine B. The lock is a symlink 'SingletonLock' -> '<hostname>-<pid>'.
+# Returns a named character vector: names are profile directories,
+# values are the hostnames holding the lock.
+find_stale_browser_locks <- function() {
+  stale <- character(0)
+  if (Sys.info()[["sysname"]] != "Linux") return(stale)
+  # compare short host names (nodename may or may not include the domain)
+  host <- sub("\\..*", "", Sys.info()[["nodename"]])
+  dirs <- path.expand(file.path("~/.config",
+                                c("opera", "chromium", "google-chrome",
+                                  "BraveSoftware/Brave-Browser")))
+  for (d in dirs) {
+    target <- Sys.readlink(file.path(d, "SingletonLock"))
+    if (!is.na(target) && nzchar(target)) {
+      lock_host <- sub("-[0-9]+$", "", target)
+      if (sub("\\..*", "", lock_host) != host) stale[d] <- lock_host
+    }
+  }
+  stale
+}
+
+#################################################################
 ##    browser_hint()
 #################################################################
 #' Print browser instructions when a tutorial starts
@@ -190,11 +218,12 @@ write_fasta_fragilaria <- function(dir_path=NULL){
 #' Called from the setup chunk of each tutorial. Prints, in the R console,
 #' how to open the tutorial manually if the browser does not open (the
 #' address is the one printed by shiny just below: "Listening on http://...").
-#' On Linux, also looks for browser profiles locked by another machine (a
-#' common problem with network home directories, e.g. on VDI) and prints
-#' the command to remove the stale lock.
+#' On Linux, also warns when a browser profile is locked by another machine
+#' (a common problem with network home directories, e.g. on VDI) and
+#' suggests \code{\link{unlock_browser}}.
 #'
-#' @return Invisibly, the paths of the stale lock files found (if any).
+#' @return Invisibly, a named character vector of the locked profile
+#' directories (values are the machines holding the lock).
 #'
 #' @export
 #'
@@ -205,26 +234,55 @@ browser_hint <- function() {
           "## rtrainer: if the tutorial does not open in your browser (or 'Open in browser' does nothing),\n",
           "## copy the address shown below after 'Listening on' (http://127.0.0.1:...)\n",
           "## and paste it into the address bar of your web browser (Firefox, Chromium...).")
-
-  stale <- character(0)
-  if (Sys.info()[["sysname"]] == "Linux") {
-    host <- Sys.info()[["nodename"]]
-    dirs <- path.expand(file.path("~/.config",
-                                  c("opera", "chromium", "google-chrome", "BraveSoftware/Brave-Browser")))
-    for (d in dirs) {
-      lock <- file.path(d, "SingletonLock")
-      target <- Sys.readlink(lock)          # e.g. "V-PJ-47-L-020-7360"
-      if (!is.na(target) && nzchar(target)) {
-        lock_host <- sub("-[0-9]+$", "", target)
-        if (lock_host != host) {
-          stale <- c(stale, lock)
-          message("## rtrainer: the browser profile '", d, "' is locked by machine '", lock_host, "'.\n",
-                  "## If the browser is not running there anymore, unlock it from a terminal with:\n",
-                  "##   rm -f ", file.path(d, "Singleton*"))
-        }
-      }
-    }
+  stale <- find_stale_browser_locks()
+  for (d in names(stale)) {
+    message("## rtrainer: the browser profile '", d, "' is locked by machine '", stale[[d]], "'.")
+  }
+  if (length(stale) > 0) {
+    message("## If the browser is not running on that machine anymore, stop this tutorial (Esc or Ctrl+C)\n",
+            "## and unlock the browser with the following R command, then restart the tutorial:\n",
+            "##   rtrainer::unlock_browser()")
   }
   message("")
   invisible(stale)
+}
+
+#################################################################
+##    unlock_browser()
+#################################################################
+#' Unlock browser profiles locked by another machine
+#'
+#' With network home directories (e.g. VDI), a browser left open (or killed)
+#' on another machine keeps its profile locked, and the browser silently
+#' refuses to start (the tutorial 'Open in browser' button does nothing).
+#' This function removes the lock files (\code{SingletonLock},
+#' \code{SingletonCookie}, \code{SingletonSocket}) of the Opera, Chromium,
+#' Chrome and Brave profiles locked by \strong{another} machine. Only these
+#' three files are removed (no wildcard); locks held by the current machine
+#' are left untouched. Linux only.
+#'
+#' @return Invisibly, the paths of the removed files.
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' unlock_browser()
+#' }
+unlock_browser <- function() {
+  stale <- find_stale_browser_locks()
+  if (length(stale) == 0) {
+    message("No browser profile locked by another machine was found.")
+    return(invisible(character(0)))
+  }
+  removed <- character(0)
+  for (d in names(stale)) {
+    files <- file.path(d, c("SingletonLock", "SingletonCookie", "SingletonSocket"))
+    # Sys.readlink() also detects dangling symlinks (file.exists() does not)
+    present <- files[file.exists(files) | (!is.na(Sys.readlink(files)) & nzchar(Sys.readlink(files)))]
+    unlink(present)
+    removed <- c(removed, present)
+    message("Unlocked '", d, "' (was locked by machine '", stale[[d]], "').")
+  }
+  invisible(removed)
 }
